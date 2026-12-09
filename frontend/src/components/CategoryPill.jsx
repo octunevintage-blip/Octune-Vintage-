@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CATEGORIES } from '@/lib/utils';
 
-export default function CategoryPill() {
+export default function CategoryPill({ basePath = '/shop', allLabel = 'All Apparel' }) {
   const searchParams = useSearchParams();
   const currentCategory = searchParams.get('category') || 'All';
   const currentSize = searchParams.get('size') || 'All';
@@ -19,7 +19,7 @@ export default function CategoryPill() {
     }
     params.delete('page');
     const queryString = params.toString();
-    return `/shop${queryString ? `?${queryString}` : ''}`;
+    return `${basePath}${queryString ? `?${queryString}` : ''}`;
   };
 
   const getSizeLink = (sz) => {
@@ -31,7 +31,7 @@ export default function CategoryPill() {
     }
     params.delete('page');
     const queryString = params.toString();
-    return `/shop${queryString ? `?${queryString}` : ''}`;
+    return `${basePath}${queryString ? `?${queryString}` : ''}`;
   };
 
   return (
@@ -42,7 +42,7 @@ export default function CategoryPill() {
           href={getCategoryLink('All')}
           className={`px-5 py-2 text-[10px] md:text-xs font-display tracking-widest uppercase rounded-full whitespace-nowrap transition-colors ${currentCategory === 'All' ? 'bg-vnv-black text-vnv-white' : 'bg-transparent text-vnv-gray hover:text-vnv-black'}`}
         >
-          All Apparel
+          {allLabel}
         </Link>
         {CATEGORIES.map(cat => (
           <Link 

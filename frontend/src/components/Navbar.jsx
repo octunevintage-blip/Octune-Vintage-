@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShoppingBag, Menu, X, Search, User, LogIn, UserPlus, UserCircle, ArrowLeft } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, User, LogIn, UserPlus, UserCircle, ArrowLeft, Tag } from 'lucide-react';
 import { useCartStore, useAuthStore, useAuthModalStore } from '@/lib/store';
 import { useState, useEffect } from 'react';
 import { useHasMounted } from '@/hooks/useHasMounted';
@@ -11,6 +11,7 @@ import CountdownTimer from './CountdownTimer';
 
 const NAV_LINKS = [
   { href: '/',             label: 'Home',        exact: true  },
+  { href: '/sale',         label: 'Sale',        exact: false, isHighlight: true },
   { href: '/shop',         label: 'Shop',        exact: false },
   { href: '/our-people',  label: 'Our People', exact: false },
   { href: '/about',        label: 'About Us',    exact: false },
@@ -149,9 +150,29 @@ export default function Navbar() {
           <div className="flex-1 flex items-center justify-center gap-2 lg:gap-6 xl:gap-12 px-1 lg:px-4">
             
             {/* Desktop Nav Links */}
-            <div className="hidden lg:flex items-center justify-center space-x-4 xl:space-x-8">
-              {NAV_LINKS.map(({ href, label, exact }) => {
+            <div className="hidden lg:flex items-center justify-center space-x-4 xl:space-x-7">
+              {NAV_LINKS.map(({ href, label, exact, isHighlight }) => {
                 const isActive = exact ? pathname === href : pathname.startsWith(href);
+                if (isHighlight) {
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      className={`relative inline-flex items-center gap-1.5 px-3 py-1 rounded-full transition-all duration-200 whitespace-nowrap text-[11px] xl:text-xs font-extrabold tracking-[0.15em] xl:tracking-widest shadow-sm ${
+                        isActive
+                          ? 'bg-red-700 text-white ring-2 ring-red-600 ring-offset-2'
+                          : 'bg-red-600 text-white hover:bg-red-700 hover:scale-105'
+                      }`}
+                    >
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>
+                      </span>
+                      <Tag size={12} strokeWidth={2.5} />
+                      <span>{label}</span>
+                    </Link>
+                  );
+                }
                 return (
                   <Link
                     key={href}
@@ -285,8 +306,33 @@ export default function Navbar() {
           )}
 
           <div className="flex flex-col p-4 space-y-1 font-display text-base uppercase tracking-widest">
-            {NAV_LINKS.map(({ href, label, exact }) => {
+            {NAV_LINKS.map(({ href, label, exact, isHighlight }) => {
               const isActive = exact ? pathname === href : pathname.startsWith(href);
+              if (isHighlight) {
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setIsOpen(false)}
+                    className={`flex items-center justify-between px-4 py-3 rounded-sm transition-all duration-200 ${
+                      isActive ? 'bg-red-600 text-white font-bold' : 'bg-red-50 text-red-600 hover:bg-red-100 font-bold'
+                    }`}
+                    style={{
+                      borderLeft: isActive ? '3px solid #991b1b' : '3px solid #dc2626',
+                    }}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Tag size={16} strokeWidth={2.5} />
+                      {label}
+                    </span>
+                    <span className={`text-[9px] px-2 py-0.5 rounded-full font-extrabold tracking-widest ${
+                      isActive ? 'bg-white text-red-600' : 'bg-red-600 text-white'
+                    }`}>
+                      LIVE
+                    </span>
+                  </Link>
+                );
+              }
               return (
                 <Link
                   key={href}

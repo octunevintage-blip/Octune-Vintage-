@@ -5,8 +5,12 @@ import { uploadImage, deleteImage } from '../utils/storage.js';
 import slugify from 'slugify';
 
 export const getProducts = asyncHandler(async (req, res) => {
-  const { category, sort, search, status, page = 1, limit = 24, includeUpcoming, size } = req.query;
+  const { category, sort, search, status, page = 1, limit = 24, includeUpcoming, size, sale } = req.query;
   const query = {};
+
+  if (sale === 'true') {
+    query.isSale = true;
+  }
 
   if (category) {
     if (category.toLowerCase() === 'jackets' || category.toLowerCase() === 'windbreakers') {

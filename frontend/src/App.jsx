@@ -12,6 +12,7 @@ import WhatsAppFloat from '@/components/WhatsAppFloat';
 // Shop/Frontend Pages
 import Home from '@/pages/(shop)/page';
 import Shop from '@/pages/(shop)/shop/page';
+import Sale from '@/pages/(shop)/sale/page';
 import ProductDetail from '@/pages/(shop)/product/[slug]/page';
 import Cart from '@/pages/(shop)/cart/page';
 import Checkout from '@/pages/(shop)/checkout/page';
@@ -80,6 +81,7 @@ export default function App() {
         {/* Main Customer facing Shop Routes */}
         <Route element={<ShopLayout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/sale" element={<Sale />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/product/:slug" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />

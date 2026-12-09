@@ -1,13 +1,14 @@
 import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Home, ShoppingBag, PhoneCall, User, ArrowRight } from 'lucide-react';
+import { Home, ShoppingBag, PhoneCall, User, ArrowRight, Tag } from 'lucide-react';
 import { useCartStore, useAuthStore, useAuthModalStore, useActiveProductStore } from '@/lib/store';
 import toast from 'react-hot-toast';
 import { trackAddToCart } from '@/lib/metaPixel';
 
 const NAV_LINKS = [
   { path: '/', label: 'Home', icon: Home },
+  { path: '/sale', label: 'Sale', icon: Tag, isHighlight: true },
   { path: '/shop', label: 'Shop', icon: ShoppingBag },
   { path: '/contact', label: 'Contact', icon: PhoneCall },
   { path: '/account', label: 'Profile', icon: User },
@@ -100,7 +101,7 @@ export default function MobileBottomNav() {
           <NavLink
             key={link.path}
             to={link.path}
-            className="relative flex flex-col items-center justify-center w-16 h-16"
+            className="relative flex flex-col items-center justify-center flex-1 h-16"
             style={{ WebkitTapHighlightColor: 'transparent' }}
           >
             {({ isActive }) => (
@@ -109,16 +110,18 @@ export default function MobileBottomNav() {
                   initial={false}
                   animate={{ y: isActive ? -12 : 0 }}
                   transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                  className="relative flex items-center justify-center w-12 h-12 z-10"
+                  className="relative flex items-center justify-center w-11 h-11 z-10"
                 >
                   {isActive && (
                     <motion.div
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
-                      className="absolute inset-0 bg-black rounded-full"
+                      className={`absolute inset-0 rounded-full ${link.isHighlight ? 'bg-red-600' : 'bg-black'}`}
                       style={{
-                        boxShadow: '0 8px 20px -6px rgba(0,0,0,0.6), inset 0 -4px 8px rgba(255,255,255,0.25), inset 0 4px 8px rgba(0,0,0,0.5)'
+                        boxShadow: link.isHighlight
+                          ? '0 8px 20px -6px rgba(220,38,38,0.7), inset 0 -4px 8px rgba(255,255,255,0.25), inset 0 4px 8px rgba(0,0,0,0.3)'
+                          : '0 8px 20px -6px rgba(0,0,0,0.6), inset 0 -4px 8px rgba(255,255,255,0.25), inset 0 4px 8px rgba(0,0,0,0.5)'
                       }}
                       transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                     />
@@ -126,22 +129,29 @@ export default function MobileBottomNav() {
                   
                   {/* Icon */}
                   <link.icon 
-                    size={22} 
-                    strokeWidth={isActive ? 2 : 1.5} 
-                    className={`relative z-20 transition-colors duration-300 ${isActive ? 'text-white' : 'text-gray-500'}`} 
+                    size={21} 
+                    strokeWidth={isActive || link.isHighlight ? 2 : 1.5} 
+                    className={`relative z-20 transition-colors duration-300 ${
+                      isActive ? 'text-white' : link.isHighlight ? 'text-red-600' : 'text-gray-500'
+                    }`} 
                   />
+                  {!isActive && link.isHighlight && (
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-600 ring-2 ring-white z-30" />
+                  )}
                 </motion.div>
                 
                 {/* Label text */}
                 <motion.span 
                   initial={false}
                   animate={{ 
-                    opacity: isActive ? 1 : 0, 
-                    y: isActive ? 0 : 10,
-                    scale: isActive ? 1 : 0.8
+                    opacity: isActive || link.isHighlight ? 1 : 0, 
+                    y: isActive || link.isHighlight ? 0 : 10,
+                    scale: isActive ? 1 : 0.85
                   }}
                   transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                  className={`text-[9px] font-bold tracking-widest uppercase absolute bottom-1 whitespace-nowrap transition-colors duration-300 ${isActive ? 'text-black' : 'text-gray-400'}`}
+                  className={`text-[9px] font-bold tracking-widest uppercase absolute bottom-1 whitespace-nowrap transition-colors duration-300 ${
+                    link.isHighlight ? 'text-red-600' : isActive ? 'text-black' : 'text-gray-400'
+                  }`}
                 >
                   {link.label}
                 </motion.span>

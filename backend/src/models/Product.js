@@ -63,6 +63,7 @@ const productSchema = new mongoose.Schema({
   },
   views: { type: Number, default: 0 },
   isFeatured: { type: Boolean, default: false },
+  isSale: { type: Boolean, default: false, index: true },
   waitlist: [{
     email: { type: String, required: true },
     phone: { type: String },

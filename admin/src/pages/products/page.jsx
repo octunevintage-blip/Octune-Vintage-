@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import api from '@/lib/api';
 import { formatINR } from '@/lib/utils';
 import toast from 'react-hot-toast';
-import { Edit, Trash2, Plus } from 'lucide-react';
+import { Edit, Trash2, Plus, Tag } from 'lucide-react';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
@@ -17,8 +17,13 @@ export default function AdminProducts() {
   const fetchProducts = async (page = 1) => {
     try {
       setLoading(true);
-      const statusParam = statusFilter !== 'all' ? `&status=${statusFilter}` : '';
-      const res = await api.get(`/products?page=${page}&limit=24&includeUpcoming=true${statusParam}`);
+      const filterParam =
+        statusFilter === 'on-sale'
+          ? '&sale=true'
+          : statusFilter !== 'all'
+            ? `&status=${statusFilter}`
+            : '';
+      const res = await api.get(`/products?page=${page}&limit=24&includeUpcoming=true${filterParam}`);
       setProducts(res.data.products);
       setTotalPages(res.data.pages);
       setTotalProducts(res.data.total);
@@ -60,6 +65,23 @@ export default function AdminProducts() {
     }
   };
 
+  const handleSaleToggle = async (id, nextIsSale) => {
+    try {
+      const toastId = toast.loading(nextIsSale ? 'Adding to Sale...' : 'Removing from Sale...');
+      await api.put(`/products/${id}`, { isSale: nextIsSale });
+      toast.success(nextIsSale ? 'Added to Sale section!' : 'Removed from Sale section', { id: toastId });
+
+      setProducts(prevProducts => {
+        const updated = prevProducts.map(p => p._id === id ? { ...p, isSale: nextIsSale } : p);
+        return statusFilter === 'on-sale' && !nextIsSale
+          ? updated.filter(p => p._id !== id)
+          : updated;
+      });
+    } catch (error) {
+      toast.error('Failed to update sale status');
+    }
+  };
+
   if (loading) return <div className="text-center py-20 uppercase tracking-widest text-sm text-ink/50">Loading Inventory...</div>;
 
   return (
@@ -73,16 +95,17 @@ export default function AdminProducts() {
 
       {/* Filter Tabs */}
       <div className="flex space-x-2 mb-6 overflow-x-auto pb-2 hide-scrollbar">
-        {['all', 'available', 'upcoming', 'reserved', 'sold', 'out-of-stock', 'archived'].map(status => (
+        {['all', 'on-sale', 'available', 'upcoming', 'reserved', 'sold', 'out-of-stock', 'archived'].map(status => (
           <button
             key={status}
             onClick={() => { setStatusFilter(status); setCurrentPage(1); }}
-            className={`px-4 py-2 text-xs uppercase tracking-widest font-mono border transition-colors whitespace-nowrap ${
+            className={`px-4 py-2 text-xs uppercase tracking-widest font-mono border transition-colors whitespace-nowrap flex items-center gap-1.5 ${
               statusFilter === status 
-                ? 'bg-vnv-black text-vnv-white border-vnv-black' 
-                : 'bg-vnv-white text-vnv-black/70 border-vnv-black/20 hover:border-vnv-black/50'
+                ? (status === 'on-sale' ? 'bg-red-600 text-white border-red-600' : 'bg-vnv-black text-vnv-white border-vnv-black')
+                : (status === 'on-sale' ? 'bg-red-50 text-red-600 border-red-300 hover:border-red-600 font-bold' : 'bg-vnv-white text-vnv-black/70 border-vnv-black/20 hover:border-vnv-black/50')
             }`}
           >
+            {status === 'on-sale' && <Tag size={12} />}
             {status.replace('-', ' ')}
           </button>
         ))}
@@ -95,6 +118,7 @@ export default function AdminProducts() {
               <th className="p-4 font-medium">Piece</th>
               <th className="p-4 font-medium">Category</th>
               <th className="p-4 font-medium">Status</th>
+              <th className="p-4 font-medium">Sale Section</th>
               <th className="p-4 font-medium">Price</th>
               <th className="p-4 font-medium text-right">Actions</th>
             </tr>
@@ -128,6 +152,21 @@ export default function AdminProducts() {
                     <option value="archived">Archived</option>
                   </select>
                 </td>
+                <td className="p-4">
+                  <button
+                    type="button"
+                    onClick={() => handleSaleToggle(product._id, !product.isSale)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] uppercase tracking-widest font-bold font-mono border transition-all whitespace-nowrap ${
+                      product.isSale
+                        ? 'bg-red-600 text-white border-red-600 hover:bg-red-700 shadow-sm'
+                        : 'bg-white text-ink/60 border-ink/20 hover:border-red-500 hover:text-red-600'
+                    }`}
+                    title={product.isSale ? 'Click to remove from Sale section' : 'Click to add to Sale section'}
+                  >
+                    <Tag size={11} />
+                    {product.isSale ? 'On Sale' : '+ Add to Sale'}
+                  </button>
+                </td>
                 <td className="p-4 font-medium">{formatINR(product.price)}</td>
                 <td className="p-4 text-right">
                   <div className="flex justify-end space-x-3">
@@ -143,7 +182,7 @@ export default function AdminProducts() {
             ))}
             {products.length === 0 && (
               <tr>
-                <td colSpan="5" className="p-8 text-center text-ink/50 uppercase tracking-widest text-xs">No products found.</td>
+                <td colSpan="6" className="p-8 text-center text-ink/50 uppercase tracking-widest text-xs">No products found.</td>
               </tr>
             )}
           </tbody>

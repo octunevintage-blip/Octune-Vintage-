@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { CATEGORIES } from '@/lib/utils';
 import toast from 'react-hot-toast';
-import { X, Upload, ImagePlus } from 'lucide-react';
+import { X, Upload, ImagePlus, Tag } from 'lucide-react';
 import Image from 'next/image';
 
 export default function NewProduct() {
@@ -25,6 +25,7 @@ export default function NewProduct() {
     colorHex: '#000000',
     price: '',
     mrp: '',
+    isSale: false,
     material: '',
     condition: 'Used',
     chest: '',
@@ -87,6 +88,7 @@ export default function NewProduct() {
       color: { name: formData.colorName, hex: formData.colorHex },
       price: Number(formData.price),
       mrp: formData.mrp ? Number(formData.mrp) : undefined,
+      isSale: Boolean(formData.isSale),
       material: formData.material,
       condition: formData.condition,
       measurements: {
@@ -165,6 +167,34 @@ export default function NewProduct() {
             <div>
               <label className="block text-xs uppercase tracking-widest text-ink/60 mb-2">Short Description</label>
               <input type="text" name="shortDescription" value={formData.shortDescription} onChange={handleChange} maxLength={200} className="input bg-paper/50" />
+            </div>
+
+            {/* Sale Section Option */}
+            <div className={`p-4 border transition-colors ${formData.isSale ? 'bg-red-50/70 border-red-400' : 'bg-paper/50 border-ink/15'}`}>
+              <label className="flex items-start gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={Boolean(formData.isSale)}
+                  onChange={(e) => setFormData({ ...formData, isSale: e.target.checked })}
+                  className="mt-1 h-4 w-4 accent-red-600 cursor-pointer"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <Tag size={14} className={formData.isSale ? 'text-red-600' : 'text-ink/60'} />
+                    <span className={`text-xs font-bold uppercase tracking-widest ${formData.isSale ? 'text-red-700' : 'text-ink'}`}>
+                      Add to Sale Section
+                    </span>
+                    {formData.isSale && (
+                      <span className="text-[9px] font-extrabold uppercase tracking-widest bg-red-600 text-white px-2 py-0.5 rounded-full">
+                        LIVE IN SALE
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-ink/60 mt-1 leading-relaxed">
+                    Enable this to show this cloth in the highlighted <strong>Sale</strong> section of the navbar with a Sale badge. Tip: enter a higher MRP / Original Price to display % OFF.
+                  </p>
+                </div>
+              </label>
             </div>
           </div>
         </section>

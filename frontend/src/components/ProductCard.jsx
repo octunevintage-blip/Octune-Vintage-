@@ -7,6 +7,10 @@ export default function ProductCard({ product, variant = 'default' }) {
   const isOutOfStock = product.status === 'out-of-stock';
   const isLocked = product.isLocked; // Backend will set this to true if dropAt > now
   const isReserved = product.status === 'reserved' && product.reservedUntil && new Date(product.reservedUntil) > new Date();
+  const isOnSale = Boolean(product.isSale) && !isSold && !isOutOfStock && !isLocked;
+  const discountPct = isOnSale && product.mrp > product.price
+    ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+    : 0;
   
   if (variant === 'trending') {
     return (
@@ -51,6 +55,14 @@ export default function ProductCard({ product, variant = 'default' }) {
               </span>
             )}
           </div>
+
+          {isOnSale && (
+            <div className="absolute top-0 right-0 p-3 z-20">
+              <span className="bg-red-600 text-white text-[10px] font-display font-extrabold uppercase tracking-widest px-2.5 py-1 shadow-sm">
+                {discountPct > 0 ? `SALE -${discountPct}%` : 'SALE'}
+              </span>
+            </div>
+          )}
 
           {/* Details appearing on hover (desktop only) */}
           <div className="hidden md:flex absolute bottom-0 left-0 w-full p-5 translate-y-8 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-[600ms] ease-[cubic-bezier(0.23,1,0.32,1)] z-20 flex flex-col justify-end">
@@ -131,6 +143,14 @@ export default function ProductCard({ product, variant = 'default' }) {
             </span>
           )}
         </div>
+
+        {isOnSale && (
+          <div className="absolute top-0 right-0 p-3">
+            <span className="bg-red-600 text-white text-[10px] font-display font-extrabold uppercase tracking-widest px-2.5 py-1 shadow-sm">
+              {discountPct > 0 ? `SALE -${discountPct}%` : 'SALE'}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="space-y-1">

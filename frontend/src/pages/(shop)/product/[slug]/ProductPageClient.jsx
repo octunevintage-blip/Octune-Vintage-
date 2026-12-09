@@ -241,7 +241,7 @@ export default function ProductPageClient({
 
             {/* Breadcrumb / Category Tag */}
             <motion.div
-              className="mb-2"
+              className="mb-2 flex items-center flex-wrap gap-2"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, duration: 0.5 }}
@@ -251,6 +251,11 @@ export default function ProductPageClient({
                 {product.brand || product.category}
                 {product.era ? ` · ${product.era}` : ''}
               </span>
+              {product.isSale && !isSold && (
+                <span className="inline-flex items-center gap-1 text-[10px] uppercase font-extrabold tracking-[0.15em] bg-red-600 text-white px-3 py-1.5">
+                  ON SALE
+                </span>
+              )}
             </motion.div>
 
             {/* Title */}
