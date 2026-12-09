@@ -60,3 +60,18 @@ export const useActiveProductStore = create((set) => ({
   activeProduct: null,
   setActiveProduct: (product) => set({ activeProduct: product }),
 }));
+
+// Store for site-wide config fetched from /content (e.g. Sale section visibility & headings)
+export const useSiteConfigStore = create((set) => ({
+  saleSection: {
+    showInNavbar: true,
+    navLabel: 'Sale',
+    badgeText: 'Limited Archive Markdowns',
+    title: 'ARCHIVE SALE',
+    subtitle: '',
+  },
+  setSaleSection: (saleSection) =>
+    set((state) => ({
+      saleSection: { ...state.saleSection, ...(saleSection || {}) },
+    })),
+}));

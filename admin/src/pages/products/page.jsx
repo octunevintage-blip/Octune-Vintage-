@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import api from '@/lib/api';
 import { formatINR } from '@/lib/utils';
 import toast from 'react-hot-toast';
-import { Edit, Trash2, Plus, Tag } from 'lucide-react';
+import { Edit, Trash2, Plus, Tag, Search } from 'lucide-react';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
@@ -13,6 +13,8 @@ export default function AdminProducts() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalProducts, setTotalProducts] = useState(0);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
 
   const fetchProducts = async (page = 1) => {
     try {
@@ -23,7 +25,10 @@ export default function AdminProducts() {
           : statusFilter !== 'all'
             ? `&status=${statusFilter}`
             : '';
-      const res = await api.get(`/products?page=${page}&limit=24&includeUpcoming=true${filterParam}`);
+      const searchParam = appliedSearch.trim()
+        ? `&search=${encodeURIComponent(appliedSearch.trim())}`
+        : '';
+      const res = await api.get(`/products?page=${page}&limit=24&includeUpcoming=true${filterParam}${searchParam}`);
       setProducts(res.data.products);
       setTotalPages(res.data.pages);
       setTotalProducts(res.data.total);
@@ -37,7 +42,7 @@ export default function AdminProducts() {
 
   useEffect(() => {
     fetchProducts(currentPage);
-  }, [currentPage, statusFilter]);
+  }, [currentPage, statusFilter, appliedSearch]);
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this product and its images?')) return;
@@ -86,11 +91,52 @@ export default function AdminProducts() {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-10 pb-4 border-b border-ink/10">
-        <h1 className="font-serif text-3xl uppercase tracking-widest">Inventory</h1>
-        <Link to="/products/new" className="btn btn-primary flex items-center shadow-md">
-          <Plus size={16} className="mr-2" /> Add Piece
-        </Link>
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 pb-4 border-b border-ink/10">
+        <div>
+          <h1 className="font-serif text-3xl uppercase tracking-widest">Inventory</h1>
+          <p className="text-xs text-ink/50 font-mono mt-1">{totalProducts} piece(s) found</p>
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setCurrentPage(1);
+              setAppliedSearch(searchQuery);
+            }}
+            className="flex items-center border border-ink/20 bg-white"
+          >
+            <Search size={14} className="ml-3 text-ink/40" />
+            <input
+              type="text"
+              placeholder="Search name, brand, category..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="px-3 py-2 text-xs font-mono focus:outline-none w-52 sm:w-64"
+            />
+            {appliedSearch && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setAppliedSearch('');
+                  setCurrentPage(1);
+                }}
+                className="px-2 text-[10px] font-bold uppercase text-red-600 hover:underline"
+              >
+                Clear
+              </button>
+            )}
+            <button
+              type="submit"
+              className="px-3 py-2 bg-vnv-black text-white text-[10px] font-bold uppercase tracking-widest"
+            >
+              Search
+            </button>
+          </form>
+          <Link to="/products/new" className="btn btn-primary flex items-center shadow-md">
+            <Plus size={16} className="mr-2" /> Add Piece
+          </Link>
+        </div>
       </div>
 
       {/* Filter Tabs */}

@@ -2,13 +2,12 @@ import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Home, ShoppingBag, PhoneCall, User, ArrowRight, Tag } from 'lucide-react';
-import { useCartStore, useAuthStore, useAuthModalStore, useActiveProductStore } from '@/lib/store';
+import { useCartStore, useAuthStore, useAuthModalStore, useActiveProductStore, useSiteConfigStore } from '@/lib/store';
 import toast from 'react-hot-toast';
 import { trackAddToCart } from '@/lib/metaPixel';
 
-const NAV_LINKS = [
+const BASE_NAV_LINKS = [
   { path: '/', label: 'Home', icon: Home },
-  { path: '/sale', label: 'Sale', icon: Tag, isHighlight: true },
   { path: '/shop', label: 'Shop', icon: ShoppingBag },
   { path: '/contact', label: 'Contact', icon: PhoneCall },
   { path: '/account', label: 'Profile', icon: User },
@@ -23,6 +22,15 @@ export default function MobileBottomNav() {
   const { addItem, items } = useCartStore();
   const { user } = useAuthStore();
   const { open: openAuthModal } = useAuthModalStore();
+  const { saleSection } = useSiteConfigStore();
+
+  const navLinks = saleSection?.showInNavbar !== false
+    ? [
+        BASE_NAV_LINKS[0],
+        { path: '/sale', label: saleSection?.navLabel || 'Sale', icon: Tag, isHighlight: true },
+        ...BASE_NAV_LINKS.slice(1),
+      ]
+    : BASE_NAV_LINKS;
 
   // Product page action handlers
   const isAlreadyInCart = activeProduct && (items || []).some(i => i._id === activeProduct._id);
@@ -97,7 +105,7 @@ export default function MobileBottomNav() {
       <div 
         className="bg-white/80 backdrop-blur-2xl border border-white/50 rounded-full px-4 py-2 flex justify-between items-center w-full shadow-[0_15px_35px_rgba(0,0,0,0.15)]"
       >
-        {NAV_LINKS.map((link) => (
+        {navLinks.map((link) => (
           <NavLink
             key={link.path}
             to={link.path}

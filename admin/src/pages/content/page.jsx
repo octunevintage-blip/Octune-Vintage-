@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
 import Image from 'next/image';
-import { Upload, Plus, Trash2, Save } from 'lucide-react';
+import { Upload, Plus, Trash2, Save, Tag } from 'lucide-react';
 
 function ProductPicker({ products = [], selectedProducts = [], onSelectProduct, title = "product" }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -157,6 +157,15 @@ export default function AdminContentPage() {
       if (!contentData.faqs) {
         contentData.faqs = [];
       }
+      if (!contentData.saleSection) {
+        contentData.saleSection = {
+          showInNavbar: true,
+          navLabel: 'Sale',
+          badgeText: 'Limited Archive Markdowns',
+          title: 'ARCHIVE SALE',
+          subtitle: ''
+        };
+      }
       setContent(contentData);
       setProducts(resProducts.data.products || []);
       setUpcomingProducts(resUpcoming.data.products || []);
@@ -204,6 +213,13 @@ export default function AdminContentPage() {
         vintageClassics: (content.vintageClassics || []).map(p => p._id || p),
         archivePicks: (content.archivePicks || []).map(p => p._id || p),
         sectionHeadings: content.sectionHeadings || {},
+        saleSection: content.saleSection || {
+          showInNavbar: true,
+          navLabel: 'Sale',
+          badgeText: 'Limited Archive Markdowns',
+          title: 'ARCHIVE SALE',
+          subtitle: ''
+        },
         about: content.about,
         terms: content.terms,
         faqs: content.faqs || []
@@ -216,6 +232,18 @@ export default function AdminContentPage() {
       toast.error('Failed to save content');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleToggleSaleProduct = async (product, nextIsSale) => {
+    if (!product?._id) return;
+    try {
+      const toastId = toast.loading(nextIsSale ? 'Adding to Sale...' : 'Removing from Sale...');
+      await api.put(`/products/${product._id}`, { isSale: nextIsSale });
+      setProducts(prev => prev.map(p => (p._id === product._id ? { ...p, isSale: nextIsSale } : p)));
+      toast.success(nextIsSale ? 'Product added to Sale!' : 'Product removed from Sale', { id: toastId });
+    } catch (error) {
+      toast.error('Failed to update product sale status');
     }
   };
 
@@ -252,6 +280,8 @@ export default function AdminContentPage() {
     }
   ];
 
+  const saleProducts = products.filter(p => p.isSale);
+
   return (
     <div className="space-y-12 pb-20">
       <div className="flex justify-between items-center border-b border-paper-dark pb-4">
@@ -265,6 +295,173 @@ export default function AdminContentPage() {
           {saving ? 'Saving...' : 'Save All Changes'}
         </button>
       </div>
+
+      {/* SALE SECTION & NAVBAR CONTROL */}
+      <section className="bg-white p-6 border-2 border-red-200 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-paper-dark">
+          <div>
+            <h2 className="font-serif text-2xl tracking-widest flex items-center gap-2 text-ink">
+              <Tag size={20} className="text-red-600" />
+              Archive Sale &amp; Navbar Control
+            </h2>
+            <p className="text-xs text-ink/60 mt-1">
+              Edit the Sale page heading, show or hide the Sale link in the Navbar, and add or remove cloths from the Sale section.
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-3 cursor-pointer select-none px-4 py-2.5 border border-paper-dark bg-paper">
+            <input
+              type="checkbox"
+              checked={content.saleSection?.showInNavbar !== false}
+              onChange={(e) => {
+                setContent({
+                  ...content,
+                  saleSection: {
+                    ...content.saleSection,
+                    showInNavbar: e.target.checked
+                  }
+                });
+              }}
+              className="h-4 w-4 accent-red-600 cursor-pointer"
+            />
+            <span className="text-xs font-bold uppercase tracking-widest text-ink">
+              Show in Navbar
+            </span>
+            <span className={`text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full ${
+              content.saleSection?.showInNavbar !== false ? 'bg-red-600 text-white' : 'bg-ink/20 text-ink/70'
+            }`}>
+              {content.saleSection?.showInNavbar !== false ? 'VISIBLE' : 'HIDDEN'}
+            </span>
+          </label>
+        </div>
+
+        {/* Editable Sale Headings */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 bg-paper/50 p-4 border border-paper-dark">
+          <div>
+            <label className="block text-xs uppercase tracking-widest mb-1 text-ink/70 font-bold">
+              Navbar Link Label
+            </label>
+            <input
+              type="text"
+              className="w-full p-2 border border-paper-dark bg-white focus:outline-none focus:border-brick font-mono text-sm"
+              value={content.saleSection?.navLabel ?? 'Sale'}
+              onChange={(e) => {
+                setContent({
+                  ...content,
+                  saleSection: { ...content.saleSection, navLabel: e.target.value }
+                });
+              }}
+              placeholder="Sale"
+            />
+          </div>
+          <div>
+            <label className="block text-xs uppercase tracking-widest mb-1 text-ink/70 font-bold">
+              Sale Badge Text
+            </label>
+            <input
+              type="text"
+              className="w-full p-2 border border-paper-dark bg-white focus:outline-none focus:border-brick font-mono text-sm"
+              value={content.saleSection?.badgeText ?? 'Limited Archive Markdowns'}
+              onChange={(e) => {
+                setContent({
+                  ...content,
+                  saleSection: { ...content.saleSection, badgeText: e.target.value }
+                });
+              }}
+              placeholder="Limited Archive Markdowns"
+            />
+          </div>
+          <div>
+            <label className="block text-xs uppercase tracking-widest mb-1 text-ink/70 font-bold">
+              Sale Page Heading / Title
+            </label>
+            <input
+              type="text"
+              className="w-full p-2 border border-paper-dark bg-white focus:outline-none focus:border-brick font-mono text-sm uppercase"
+              value={content.saleSection?.title ?? 'ARCHIVE SALE'}
+              onChange={(e) => {
+                setContent({
+                  ...content,
+                  saleSection: { ...content.saleSection, title: e.target.value }
+                });
+              }}
+              placeholder="ARCHIVE SALE"
+            />
+          </div>
+          <div>
+            <label className="block text-xs uppercase tracking-widest mb-1 text-ink/70 font-bold">
+              Sale Page Subtitle (Optional)
+            </label>
+            <input
+              type="text"
+              className="w-full p-2 border border-paper-dark bg-white focus:outline-none focus:border-brick font-mono text-sm"
+              value={content.saleSection?.subtitle ?? ''}
+              onChange={(e) => {
+                setContent({
+                  ...content,
+                  saleSection: { ...content.saleSection, subtitle: e.target.value }
+                });
+              }}
+              placeholder="e.g., Grab curated 1-of-1 vintage pieces at special markdown prices."
+            />
+          </div>
+        </div>
+
+        {/* Add Cloths to Sale Section */}
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs uppercase tracking-widest mb-1 text-ink/70 font-bold">
+              Add Products to Sale ({saleProducts.length} currently in Sale — also visible in Shop)
+            </label>
+            <ProductPicker
+              products={products}
+              selectedProducts={saleProducts}
+              title="Archive Sale"
+              onSelectProduct={(selectedProduct) => {
+                if (selectedProduct && !selectedProduct.isSale) {
+                  handleToggleSaleProduct(selectedProduct, true);
+                }
+              }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+            {saleProducts.length === 0 && (
+              <p className="text-sm text-ink/50 uppercase tracking-widest col-span-4 py-4">
+                No products in Sale right now. Use the picker above or Inventory to add cloths to Sale.
+              </p>
+            )}
+            {saleProducts.map((prodData) => (
+              <div key={prodData._id} className="border border-paper-dark bg-paper p-3 flex flex-col gap-3 relative group">
+                <div className="relative w-full aspect-[4/5] bg-white">
+                  {prodData.images && prodData.images[0] && (
+                    <Image src={prodData.images[0].url} fill className="object-cover" alt={prodData.name} />
+                  )}
+                  <span className="absolute top-2 left-2 bg-red-600 text-white text-[9px] font-bold uppercase tracking-widest px-2 py-0.5">
+                    ON SALE
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleSaleProduct(prodData, false)}
+                    className="absolute top-2 right-2 bg-red-500 text-white p-1.5 shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+                    title="Remove from Sale"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm uppercase tracking-widest truncate" title={prodData.name}>{prodData.name}</h4>
+                  <div className="flex items-center gap-2 text-xs text-ink/60 font-mono mt-1">
+                    <span className="font-bold text-ink">₹{prodData.price}</span>
+                    {prodData.mrp > prodData.price && (
+                      <span className="line-through text-ink/40">₹{prodData.mrp}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* HERO SECTION */}
       <section className="bg-white p-6 border border-paper-dark shadow-sm">

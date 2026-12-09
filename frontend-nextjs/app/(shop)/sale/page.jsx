@@ -7,22 +7,35 @@ import { Tag } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
-async function getSaleProducts(searchParams) {
+async function getSaleData(searchParams) {
   try {
     const params = new URLSearchParams(searchParams);
     params.set('sale', 'true');
-    const res = await api.get(`/products?${params.toString()}`);
-    return res.data;
+    const [prodRes, contentRes] = await Promise.allSettled([
+      api.get(`/products?${params.toString()}`),
+      api.get('/content'),
+    ]);
+    const prodData = prodRes.status === 'fulfilled' ? prodRes.value.data : { products: [], total: 0 };
+    const saleSection = contentRes.status === 'fulfilled' ? contentRes.value.data?.saleSection : null;
+    return {
+      products: prodData.products || [],
+      total: prodData.total || 0,
+      saleSection: saleSection || {},
+    };
   } catch (error) {
     console.error('Failed to fetch sale products:', error);
-    return { products: [], total: 0 };
+    return { products: [], total: 0, saleSection: {} };
   }
 }
 
 export default async function Sale({ searchParams }) {
-  const { products, total } = await getSaleProducts(searchParams);
+  const { products, total, saleSection } = await getSaleData(searchParams);
   const currentCategory = searchParams.category || 'All';
   const currentSort = searchParams.sort || 'newest';
+
+  const pageTitle = saleSection?.title || 'ARCHIVE SALE';
+  const badgeText = saleSection?.badgeText ?? 'Limited Archive Markdowns';
+  const subtitle = saleSection?.subtitle || '';
 
   return (
     <div className="bg-vnv-white text-vnv-black min-h-screen flex flex-col">
@@ -32,26 +45,27 @@ export default async function Sale({ searchParams }) {
 
       <div className="container mx-auto px-4 md:px-8 pt-4 pb-12 flex-grow">
         
-        {/* Highlighted Sale Header Banner */}
-        <header className="mb-10 bg-gradient-to-r from-red-700 via-red-600 to-black text-white p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between border-b-4 border-vnv-black shadow-md">
+        {/* Website Theme Matched Sale Header */}
+        <header className="mb-10 text-center md:text-left border-b-4 border-vnv-black pb-6">
           <div>
-            <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-white text-[10px] font-extrabold uppercase tracking-[0.2em] px-3 py-1 rounded-full mb-3">
-              <Tag size={12} strokeWidth={2.5} />
-              <span>Limited Archive Markdowns</span>
-            </div>
-            <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight uppercase mb-1">
-              {currentCategory === 'All' ? 'ARCHIVE SALE' : `SALE · ${currentCategory.toUpperCase()}`}
+            {badgeText && (
+              <div className="inline-flex items-center gap-1.5 bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-[0.2em] px-3 py-1 rounded-full mb-3">
+                <Tag size={11} strokeWidth={2.5} />
+                <span>{badgeText}</span>
+              </div>
+            )}
+            <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight uppercase mb-2">
+              {currentCategory === 'All' ? pageTitle : `${pageTitle} · ${currentCategory.toUpperCase()}`}
             </h1>
-            <p className="text-xs text-white/80 uppercase tracking-[0.2em] font-bold mt-1">
-              {total} {total === 1 ? 'PIECE' : 'PIECES'} ON SALE
+            {subtitle && (
+              <p className="text-xs md:text-sm text-vnv-dark-gray uppercase tracking-wider mb-2 max-w-2xl">
+                {subtitle}
+              </p>
+            )}
+            <p className="text-xs text-vnv-gray uppercase tracking-[0.2em] font-bold mt-1">
+              {total} {total === 1 ? 'ITEM' : 'ITEMS'} FOUND
             </p>
           </div>
-          <Link
-            href="/shop"
-            className="mt-4 md:mt-0 inline-flex items-center justify-center px-5 py-2.5 bg-white text-vnv-black text-[11px] font-display font-bold uppercase tracking-widest hover:bg-vnv-light-gray transition-colors self-start md:self-auto"
-          >
-            View All Apparel
-          </Link>
         </header>
 
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-10 space-y-6 lg:space-y-0">
@@ -61,19 +75,19 @@ export default async function Sale({ searchParams }) {
             <div className="flex gap-4">
               <Link 
                 href={`/sale?${new URLSearchParams({...searchParams, sort: 'newest'}).toString()}`}
-                className={`pb-1 border-b-2 ${currentSort === 'newest' ? 'border-red-600 text-red-600 font-bold' : 'border-transparent text-vnv-gray hover:text-vnv-black'}`}
+                className={`pb-1 border-b-2 ${currentSort === 'newest' ? 'border-vnv-black text-vnv-black font-bold' : 'border-transparent text-vnv-gray hover:text-vnv-black'}`}
               >
                 NEW IN
               </Link>
               <Link 
                 href={`/sale?${new URLSearchParams({...searchParams, sort: 'price-asc'}).toString()}`}
-                className={`pb-1 border-b-2 ${currentSort === 'price-asc' ? 'border-red-600 text-red-600 font-bold' : 'border-transparent text-vnv-gray hover:text-vnv-black'}`}
+                className={`pb-1 border-b-2 ${currentSort === 'price-asc' ? 'border-vnv-black text-vnv-black font-bold' : 'border-transparent text-vnv-gray hover:text-vnv-black'}`}
               >
                 PRICE LOW
               </Link>
               <Link 
                 href={`/sale?${new URLSearchParams({...searchParams, sort: 'price-desc'}).toString()}`}
-                className={`pb-1 border-b-2 ${currentSort === 'price-desc' ? 'border-red-600 text-red-600 font-bold' : 'border-transparent text-vnv-gray hover:text-vnv-black'}`}
+                className={`pb-1 border-b-2 ${currentSort === 'price-desc' ? 'border-vnv-black text-vnv-black font-bold' : 'border-transparent text-vnv-gray hover:text-vnv-black'}`}
               >
                 PRICE HIGH
               </Link>
@@ -89,12 +103,9 @@ export default async function Sale({ searchParams }) {
             ))}
           </div>
         ) : (
-          <div className="py-32 text-center bg-vnv-light-gray border border-vnv-gray/20 px-4">
-            <h2 className="font-display text-3xl md:text-4xl uppercase font-bold tracking-tight mb-3">NO SALE ITEMS RIGHT NOW</h2>
-            <p className="text-xs uppercase tracking-[0.2em] font-bold text-vnv-gray mb-6">Check back soon or explore our full curated vintage collection.</p>
-            <Link href="/shop" className="btn btn-primary inline-block">
-              Browse All Apparel
-            </Link>
+          <div className="py-40 text-center bg-vnv-light-gray border border-vnv-gray/20 px-4">
+            <h2 className="font-display text-4xl uppercase font-bold tracking-tight mb-2">NO SALE ITEMS RIGHT NOW</h2>
+            <p className="text-xs uppercase tracking-[0.2em] font-bold text-vnv-gray">Check back soon for new markdowns.</p>
           </div>
         )}
 

@@ -3,15 +3,14 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { ShoppingBag, Menu, X, Search, User, LogIn, UserPlus, UserCircle, Shield, ArrowLeft, Tag } from 'lucide-react';
-import { useCartStore, useAuthStore, useAuthModalStore } from '@/lib/store';
+import { useCartStore, useAuthStore, useAuthModalStore, useSiteConfigStore } from '@/lib/store';
 import { useState, useEffect } from 'react';
 import { useHasMounted } from '@/hooks/useHasMounted';
 import api from '@/lib/api';
 import CountdownTimer from './CountdownTimer';
 
-const NAV_LINKS = [
+const BASE_NAV_LINKS = [
   { href: '/',             label: 'Home',        exact: true  },
-  { href: '/sale',         label: 'Sale',        exact: false, isHighlight: true },
   { href: '/shop',         label: 'Shop',        exact: false },
   { href: '/our-people',  label: 'Our People', exact: false },
   { href: '/about',        label: 'About Us',    exact: false },
@@ -22,6 +21,7 @@ export default function Navbar() {
   const { items } = useCartStore();
   const { user } = useAuthStore();
   const { open: openAuthModal } = useAuthModalStore();
+  const { saleSection, setSaleSection } = useSiteConfigStore();
   const [isOpen, setIsOpen] = useState(false);
   const mounted = useHasMounted();
   const pathname = usePathname();
@@ -31,8 +31,17 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [nextDrop, setNextDrop] = useState(null);
 
+  const showSaleNav = saleSection?.showInNavbar !== false;
+  const navLinks = showSaleNav
+    ? [
+        BASE_NAV_LINKS[0],
+        { href: '/sale', label: saleSection?.navLabel || 'Sale', exact: false, isHighlight: true },
+        ...BASE_NAV_LINKS.slice(1),
+      ]
+    : BASE_NAV_LINKS;
+
   useEffect(() => {
-    // Fetch global content to check if Next Drop timer is active
+    // Fetch global content to check Next Drop timer and Sale navbar visibility
     const loadContent = async () => {
       try {
         const res = await api.get('/content');
@@ -41,12 +50,15 @@ export default function Navbar() {
         } else {
           setNextDrop(null);
         }
+        if (res.data?.saleSection) {
+          setSaleSection(res.data.saleSection);
+        }
       } catch (err) {
         // ignore
       }
     };
     loadContent();
-  }, [pathname]);
+  }, [pathname, setSaleSection]);
 
   // Sync search query with URL parameter
   useEffect(() => {
@@ -151,7 +163,7 @@ export default function Navbar() {
             
             {/* Desktop Nav Links */}
             <div className="hidden lg:flex items-center justify-center space-x-4 xl:space-x-7">
-              {NAV_LINKS.map(({ href, label, exact, isHighlight }) => {
+              {navLinks.map(({ href, label, exact, isHighlight }) => {
                 const isActive = exact ? pathname === href : pathname.startsWith(href);
                 if (isHighlight) {
                   return (
@@ -335,7 +347,7 @@ export default function Navbar() {
           )}
 
           <div className="flex flex-col p-4 space-y-1 font-display text-base uppercase tracking-widest">
-            {NAV_LINKS.map(({ href, label, exact, isHighlight }) => {
+            {navLinks.map(({ href, label, exact, isHighlight }) => {
               const isActive = exact ? pathname === href : pathname.startsWith(href);
               if (isHighlight) {
                 return (

@@ -54,3 +54,18 @@ export const useAuthModalStore = create((set) => ({
   close: () => set({ isOpen: false, pendingAction: null }),
   setTab: (tab) => set({ tab }),
 }));
+
+// Store for site-wide config fetched from /content
+export const useSiteConfigStore = create((set) => ({
+  saleSection: {
+    showInNavbar: true,
+    navLabel: 'Sale',
+    badgeText: 'Limited Archive Markdowns',
+    title: 'ARCHIVE SALE',
+    subtitle: '',
+  },
+  setSaleSection: (saleSection) =>
+    set((state) => ({
+      saleSection: { ...state.saleSection, ...(saleSection || {}) },
+    })),
+}));

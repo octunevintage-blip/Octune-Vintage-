@@ -132,6 +132,13 @@ const contentSchema = new mongoose.Schema({
     title: { type: String, default: 'NEXT DROP IN:' },
     targetDate: { type: Date, default: null }
   },
+  saleSection: {
+    showInNavbar: { type: Boolean, default: true },
+    navLabel: { type: String, default: 'Sale' },
+    badgeText: { type: String, default: 'Limited Archive Markdowns' },
+    title: { type: String, default: 'ARCHIVE SALE' },
+    subtitle: { type: String, default: '' }
+  },
   faqs: {
     type: [{
       q: { type: String, required: true },

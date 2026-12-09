@@ -48,6 +48,7 @@ export const updateContent = async (req, res) => {
         faqs,
         announcement,
         nextDrop,
+        saleSection,
         ourPeoples,
         ourPeopleContent,
         sectionHeadings
@@ -73,6 +74,10 @@ export const updateContent = async (req, res) => {
       if (faqs !== undefined) content.faqs = faqs;
       if (announcement !== undefined) content.announcement = announcement;
       if (nextDrop !== undefined) content.nextDrop = nextDrop;
+      if (saleSection !== undefined) {
+        content.saleSection = saleSection;
+        content.markModified('saleSection');
+      }
       if (ourPeoples !== undefined) {
         content.ourPeoples = ourPeoples;
         content.markModified('ourPeoples');
